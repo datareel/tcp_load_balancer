@@ -320,8 +320,9 @@ sanitizer builds, valgrind, and the regression suites (`tests/`:
 - With `ssl_encrypt_backend = 0` (the default), traffic from DRLB to the
   back ends is plain TCP. Use it only on a protected network, or turn on
   back end TLS.
-- Client certificates (mutual TLS) on the front end are not supported in
-  2.0.1.
+- Client certificates (mutual TLS) on the load balancer and SSL bridge
+  front end are not supported in 2.2.1 (the port multiplexer tunnel is
+  mutually authenticated, section 7a).
 - One thread per connection: the connection and thread limits, open file
   limits and kernel settings in the user guide's "Tuning" section decide
   how many clients one server can hold.

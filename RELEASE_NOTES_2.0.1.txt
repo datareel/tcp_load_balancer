@@ -1,5 +1,5 @@
 DRLB 2.0.1 release notes
-DRLB TCP load balancer, 11/18/2026 (not yet released)
+DRLB TCP load balancer, 11/18/2026
 
 OpenSSL on RHEL 8: two packages (same model as DRCM 1.49)
 ---------------------------------------------------------

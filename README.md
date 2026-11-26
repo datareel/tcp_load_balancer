@@ -50,6 +50,29 @@ approval; naming an AI tool is a reference only, not an endorsement.
 Supported platforms: RHEL 10, RHEL 9, and RHEL 8 with NetworkManager
 and firewalld (and rebuilds such as Rocky Linux and AlmaLinux).
 
+## Releases and downloads
+
+| Release | Date | Notes |
+|---|---|---|
+| **2.2.1** (current) | 11/28/2026 | [RELEASE_NOTES_2.2.1.txt](RELEASE_NOTES_2.2.1.txt): the multiplexer keepalive close line names a network or peer loss and logs the socket's TCP state |
+| 2.2.0 (previous) | 11/21/2026 | [RELEASE_NOTES_2.2.0.txt](RELEASE_NOTES_2.2.0.txt): the port multiplexer (`mode = MUX`) |
+| 2.0.1 | 11/18/2026 | [RELEASE_NOTES_2.0.1.txt](RELEASE_NOTES_2.0.1.txt): OpenSSL 3.5 checks, post-quantum TLS, the two RHEL 8 packages |
+| 2.0 | 10/31/2026 | [RELEASE_NOTES_2.0.txt](RELEASE_NOTES_2.0.txt): one program for the load-balancer and ssl-bridge packages |
+
+The 2.2.1 RPMs (`drlb_server-2.2.1-1.el10`, `.el9`, `.el8`,
+`drlb_server-openssl35-2.2.1-1.el8`), the source tarball
+`tcp_load_balancer-2.2.1.tar.gz` and a `.sha256sum` file for each are on
+the [DRLB download page](https://datareel.com/downloads/drlb_downloads.php)
+and the [GitHub releases](https://github.com/datareel/tcp_load_balancer/releases).
+Check the file with `sha256sum -c <file>.sha256sum` before installing.
+
+## Upgrading from 2.2.0
+
+A plain `dnf upgrade`. There is no config, setting or wire protocol
+change, so a 2.2.1 server works with 2.2.0 peers and the two ends of a
+multiplexer tunnel can be upgraded one at a time. Upgrades from 2.0.1
+and 2.0 are in "Upgrading from 2.2.0, 2.0.1 and 2.0" in the user guide.
+
 ## Upgrading from 1.60 or 1.61
 
 - Config files are unchanged. Old `drlb_server` configs run as plain

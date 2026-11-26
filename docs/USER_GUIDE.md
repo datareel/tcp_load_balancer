@@ -2,7 +2,7 @@
 
 DataReel load balancer (DRLB) 2.2.1, `drlb_server`.
 Copyright (c) 2016-2026 DataReel Software Development.
-Online docs: http://datareel.com/info_drlb.html
+Online docs: https://datareel.com/info_drlb.php
 
 ## Contents
 
@@ -12,32 +12,33 @@ Online docs: http://datareel.com/info_drlb.html
 4. [Conventions](#conventions)
 5. [Installing from RPM](#installing-from-rpm)
 6. [Building from source](#building-from-source)
-7. [Upgrading from 1.60 and 1.61](#upgrading-from-160-and-161)
-8. [Quick start](#quick-start)
-9. [TCP mode and SSL mode](#tcp-mode-and-ssl-mode)
-10. [Running as a service](#running-as-a-service)
-11. [Service security](#service-security)
-12. [Firewall settings](#firewall-settings)
-13. [Command line options](#command-line-options)
-14. [Signals](#signals)
-15. [Config file format](#config-file-format)
-16. [Settings reference](#settings-reference)
-17. [Listening port and nodes](#listening-port-and-nodes)
-18. [Load balancing schemes](#load-balancing-schemes)
-19. [Dead node retry](#dead-node-retry)
-20. [Connection and thread limits](#connection-and-thread-limits)
-21. [Buffers and caching](#buffers-and-caching)
-22. [Timeouts](#timeouts)
-23. [Throttling](#throttling)
-24. [HTTP X-Forwarded-For forwarding](#http-x-forwarded-for-forwarding)
-25. [Logging](#logging)
-26. [Statistics](#statistics)
-27. [TLS certificates and settings](#tls-certificates-and-settings)
-28. [Port multiplexer](#port-multiplexer)
-29. [How DRLB compares](#how-drlb-compares)
-30. [Tuning](#tuning)
-31. [Testing](#testing)
-32. [Support](#support)
+7. [Upgrading from 2.2.0, 2.0.1 and 2.0](#upgrading-from-220-201-and-20)
+8. [Upgrading from 1.60 and 1.61](#upgrading-from-160-and-161)
+9. [Quick start](#quick-start)
+10. [TCP mode and SSL mode](#tcp-mode-and-ssl-mode)
+11. [Running as a service](#running-as-a-service)
+12. [Service security](#service-security)
+13. [Firewall settings](#firewall-settings)
+14. [Command line options](#command-line-options)
+15. [Signals](#signals)
+16. [Config file format](#config-file-format)
+17. [Settings reference](#settings-reference)
+18. [Listening port and nodes](#listening-port-and-nodes)
+19. [Load balancing schemes](#load-balancing-schemes)
+20. [Dead node retry](#dead-node-retry)
+21. [Connection and thread limits](#connection-and-thread-limits)
+22. [Buffers and caching](#buffers-and-caching)
+23. [Timeouts](#timeouts)
+24. [Throttling](#throttling)
+25. [HTTP X-Forwarded-For forwarding](#http-x-forwarded-for-forwarding)
+26. [Logging](#logging)
+27. [Statistics](#statistics)
+28. [TLS certificates and settings](#tls-certificates-and-settings)
+29. [Port multiplexer](#port-multiplexer)
+30. [How DRLB compares](#how-drlb-compares)
+31. [Tuning](#tuning)
+32. [Testing](#testing)
+33. [Support](#support)
 
 ## Overview
 
@@ -139,10 +140,10 @@ The RPM is copied to `~/rpmbuild/RPMS/x86_64`. Install it:
 
 | Release | Command |
 |---|---|
-| RHEL 10 | `sudo dnf -y install ~/rpmbuild/RPMS/x86_64/drlb_server-2.0.1-1.el10.x86_64.rpm` |
-| RHEL 9 | `sudo dnf -y install ~/rpmbuild/RPMS/x86_64/drlb_server-2.0.1-1.el9.x86_64.rpm` |
-| RHEL 8, FIPS build | `sudo dnf -y install ~/rpmbuild/RPMS/x86_64/drlb_server-2.0.1-1.el8.x86_64.rpm` |
-| RHEL 8, post-quantum TLS | `sudo dnf -y install ~/rpmbuild/RPMS/x86_64/drlb_server-openssl35-2.0.1-1.el8.x86_64.rpm` |
+| RHEL 10 | `sudo dnf -y install ~/rpmbuild/RPMS/x86_64/drlb_server-2.2.1-1.el10.x86_64.rpm` |
+| RHEL 9 | `sudo dnf -y install ~/rpmbuild/RPMS/x86_64/drlb_server-2.2.1-1.el9.x86_64.rpm` |
+| RHEL 8, FIPS build | `sudo dnf -y install ~/rpmbuild/RPMS/x86_64/drlb_server-2.2.1-1.el8.x86_64.rpm` |
+| RHEL 8, post-quantum TLS | `sudo dnf -y install ~/rpmbuild/RPMS/x86_64/drlb_server-openssl35-2.2.1-1.el8.x86_64.rpm` |
 
 OpenSSL 3.5 or later is required on RHEL 9 and RHEL 10, which ship it.
 RHEL 8 ships OpenSSL 1.1.1k and has two packages, the same model as
@@ -176,8 +177,8 @@ Stop DRLB, then move a host between the two with `dnf swap`; the config,
 keys and service state stay:
 
 ```
-# dnf swap drlb_server ./drlb_server-openssl35-2.0.1-1.el8.x86_64.rpm
-# dnf swap drlb_server-openssl35 ./drlb_server-2.0.1-1.el8.x86_64.rpm
+# dnf swap drlb_server ./drlb_server-openssl35-2.2.1-1.el8.x86_64.rpm
+# dnf swap drlb_server-openssl35 ./drlb_server-2.2.1-1.el8.x86_64.rpm
 ```
 
 Notes on the RHEL 8 packages:
@@ -281,6 +282,33 @@ $ cmake -S . -B build-cmake && cmake --build build-cmake
 `make install` installs only the program. The systemd units, the
 sysconfig files, the `drlb` user and the `/etc/drlb` and
 `/var/log/drlb` directories come with the RPM. Use the RPM on servers.
+
+## Upgrading from 2.2.0, 2.0.1 and 2.0
+
+- **From 2.2.0:** a plain `dnf upgrade` (or `dnf install` of the 2.2.1
+  RPM). No config, setting or wire protocol change: a 2.2.1 server
+  works with 2.2.0 peers, so the two ends of a multiplexer tunnel can be
+  upgraded one at a time. Restarting one end drops the tunnel for a few
+  seconds; the connecting side reconnects and holds new clients for
+  `mux_hold_secs`. The only change you see is the keepalive close line:
+  a tunnel closed by the keepalive timeout now logs "(network or peer
+  down)" and the socket's TCP state (see "Stats and logs" in
+  [Port multiplexer](#port-multiplexer)).
+- **From 2.0.1:** `dnf upgrade`. Load balancer and SSL bridge configs
+  are unchanged. New: the port multiplexer (`mode = MUX`), used only by
+  configs that set it. On RHEL 8 the same package kind is kept
+  (`drlb_server` FIPS build or `drlb_server-openssl35`).
+- **From 2.0:** `dnf upgrade`. Configs are unchanged. TLS on OpenSSL 3.5
+  builds uses hybrid ML-KEM key exchange first and accepts ML-DSA
+  certificates (`ssl_groups`, `ssl_sigalgs`). On RHEL 8, `dnf upgrade`
+  from 2.0 lands on the FIPS build `drlb_server`; `dnf swap` moves a
+  host not in FIPS mode to `drlb_server-openssl35` (see
+  [Installing from RPM](#installing-from-rpm)).
+
+Check every active config with `drlb_server --check-config` after the
+upgrade, then restart the services one at a time. The release notes
+(`RELEASE_NOTES_2.2.1.txt`, `RELEASE_NOTES_2.2.0.txt`,
+`RELEASE_NOTES_2.0.1.txt` in `/usr/share/doc/drlb`) list every change.
 
 ## Upgrading from 1.60 and 1.61
 
@@ -1439,7 +1467,7 @@ settings apply to back end TLS.
 
 ### Post-quantum key exchange and certificates
 
-DRLB 2.0.1 on OpenSSL 3.5 (RHEL 9, RHEL 10, the RHEL 8
+DRLB 2.0.1 and later on OpenSSL 3.5 (RHEL 9, RHEL 10, the RHEL 8
 `drlb_server-openssl35` package) uses the hybrid post-quantum key
 exchange groups by default, on the front end and the back end. (The
 RHEL 8 FIPS build `drlb_server` has no post-quantum TLS and ignores

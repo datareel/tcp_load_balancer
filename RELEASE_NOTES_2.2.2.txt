@@ -1,0 +1,34 @@
+DRLB 2.2.2 release notes
+DRLB TCP load balancer, 12/26/2026 (bug fix release)
+
+Changes since 2.2.1
+-------------------
+* --check-config: a key, certificate, dhparams, config or rules file
+  that the user running the check cannot reach is now a config error,
+  not a crash. In 2.2.1 a file in a folder the user could not search,
+  for example /etc/drlb/ssl/private (root:drlb 750) checked by a user
+  outside the drlb group, made the check abort:
+    terminate called after throwing an instance of
+    'std::filesystem::__cxx11::filesystem_error'
+    Aborted (exit status 134)
+  2.2.2 prints the file and the reason and exits with status 1:
+    ERROR - Cannot read /etc/drlb/ssl/private/drlb.key Permission denied
+    ERROR - Run the config check as root or as a user in the file's
+    group (drlb)
+  The running service, which can read its own files, is not affected.
+* tests/mux_tests.py (42 checks): an unreachable ssl_key_file, an
+  unreachable config file and, when not run as root, a key in a folder
+  without search permission.
+
+Upgrading
+---------
+* From 2.2.1 or 2.2.0: a plain dnf upgrade. No config, setting or wire
+  protocol change: a 2.2.2 server works with 2.2.1 and 2.2.0 peers, so
+  the two ends of a multiplexer tunnel can be upgraded one at a time.
+* Run --check-config as root or as a user in the drlb group, so it can
+  read the key in /etc/drlb/ssl/private.
+
+Packaging
+---------
+* drlb_server-2.2.2-1 (RHEL 10, 9, 8 FIPS build) and
+  drlb_server-openssl35-2.2.2-1 (RHEL 8). --version prints 2.2.2.

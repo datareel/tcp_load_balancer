@@ -1,6 +1,6 @@
 # DRLB security design
 
-**Release:** 2.2.1 (`drlb_server`, with `drlb_ssl_server` as a link), and
+**Release:** 2.2.2 (`drlb_server`, with `drlb_ssl_server` as a link), and
 the legacy packages built on the DataReel library (load-balancer and
 ssl-bridge 1.6x, LDM-load-balancer 1.6x) where noted.
 **Audience:** security reviewers, administrators and anyone deciding
@@ -321,7 +321,7 @@ sanitizer builds, valgrind, and the regression suites (`tests/`:
   back ends is plain TCP. Use it only on a protected network, or turn on
   back end TLS.
 - Client certificates (mutual TLS) on the load balancer and SSL bridge
-  front end are not supported in 2.2.1 (the port multiplexer tunnel is
+  front end are not supported in 2.2.2 (the port multiplexer tunnel is
   mutually authenticated, section 7a).
 - One thread per connection: the connection and thread limits, open file
   limits and kernel settings in the user guide's "Tuning" section decide

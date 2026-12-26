@@ -1,6 +1,6 @@
 BuildArch: x86_64
 Name: drlb_server
-Version: 2.2.1
+Version: 2.2.2
 Release: 1%{?dist}
 Summary: DRLB TCP and SSL/TLS load balancer
 Group: System Environment/Daemons
@@ -59,6 +59,7 @@ tar xf %{drlb_tarball} -C $RPM_BUILD_ROOT
 %doc %attr(0644, root, root) "/usr/share/doc/drlb/RELEASE_NOTES_2.0.1.txt"
 %doc %attr(0644, root, root) "/usr/share/doc/drlb/RELEASE_NOTES_2.2.0.txt"
 %doc %attr(0644, root, root) "/usr/share/doc/drlb/RELEASE_NOTES_2.2.1.txt"
+%doc %attr(0644, root, root) "/usr/share/doc/drlb/RELEASE_NOTES_2.2.2.txt"
 %doc %attr(0644, root, root) "/usr/share/doc/drlb/mux_example_a.cfg"
 %doc %attr(0644, root, root) "/usr/share/doc/drlb/mux_example_b.cfg"
 %doc %attr(0644, root, root) "/usr/share/doc/drlb/mux_replication_a.cfg"
@@ -147,6 +148,14 @@ rm -rf /var/lib/rpm-state/drlb
 exit 0
 
 %changelog
+* Sat Dec 26 2026 Datareel <datareel.com>
+- Version 2.2.2
+- --check-config: a key, certificate, dhparams, config or rules file in a
+  folder the user cannot search (for example /etc/drlb/ssl/private,
+  root:drlb 750, for a user outside the drlb group) is reported as
+  "ERROR - Cannot read FILE REASON" with exit status 1; before, the
+  check aborted with an uncaught filesystem_error (exit 134)
+- tests/mux_tests.py: unreachable key, config file and key folder checks
 * Sat Nov 28 2026 Datareel <datareel.com>
 - Version 2.2.1
 - MUX: a tunnel closed by the keepalive timeout logs "(network or peer

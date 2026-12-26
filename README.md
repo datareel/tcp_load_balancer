@@ -1,4 +1,4 @@
-# DRLB TCP load balancer 2.2.1
+# DRLB TCP load balancer 2.2.2
 
 `drlb_server` is a TCP load balancer for Linux. It accepts connections on
 one port and relays each one to a backend node chosen by round robin,
@@ -54,24 +54,26 @@ and firewalld (and rebuilds such as Rocky Linux and AlmaLinux).
 
 | Release | Date | Notes |
 |---|---|---|
-| **2.2.1** (current) | 11/28/2026 | [RELEASE_NOTES_2.2.1.txt](RELEASE_NOTES_2.2.1.txt): the multiplexer keepalive close line names a network or peer loss and logs the socket's TCP state |
-| 2.2.0 (previous) | 11/21/2026 | [RELEASE_NOTES_2.2.0.txt](RELEASE_NOTES_2.2.0.txt): the port multiplexer (`mode = MUX`) |
+| **2.2.2** (current) | 12/26/2026 | [RELEASE_NOTES_2.2.2.txt](RELEASE_NOTES_2.2.2.txt): `--check-config` reports a key or config in a folder the user cannot search as an error instead of aborting |
+| 2.2.1 (previous) | 11/28/2026 | [RELEASE_NOTES_2.2.1.txt](RELEASE_NOTES_2.2.1.txt): the multiplexer keepalive close line names a network or peer loss and logs the socket's TCP state |
+| 2.2.0 | 11/21/2026 | [RELEASE_NOTES_2.2.0.txt](RELEASE_NOTES_2.2.0.txt): the port multiplexer (`mode = MUX`) |
 | 2.0.1 | 11/18/2026 | [RELEASE_NOTES_2.0.1.txt](RELEASE_NOTES_2.0.1.txt): OpenSSL 3.5 checks, post-quantum TLS, the two RHEL 8 packages |
 | 2.0 | 10/31/2026 | [RELEASE_NOTES_2.0.txt](RELEASE_NOTES_2.0.txt): one program for the load-balancer and ssl-bridge packages |
 
-The 2.2.1 RPMs (`drlb_server-2.2.1-1.el10`, `.el9`, `.el8`,
-`drlb_server-openssl35-2.2.1-1.el8`), the source tarball
-`tcp_load_balancer-2.2.1.tar.gz` and a `.sha256sum` file for each are on
+The 2.2.2 RPMs (`drlb_server-2.2.2-1.el10`, `.el9`, `.el8`,
+`drlb_server-openssl35-2.2.2-1.el8`), the source tarball
+`tcp_load_balancer-2.2.2.tar.gz` and a `.sha256sum` file for each are on
 the [DRLB download page](https://datareel.com/downloads/drlb_downloads.php)
 and the [GitHub releases](https://github.com/datareel/tcp_load_balancer/releases).
 Check the file with `sha256sum -c <file>.sha256sum` before installing.
 
-## Upgrading from 2.2.0
+## Upgrading from 2.2.1 or 2.2.0
 
 A plain `dnf upgrade`. There is no config, setting or wire protocol
-change, so a 2.2.1 server works with 2.2.0 peers and the two ends of a
-multiplexer tunnel can be upgraded one at a time. Upgrades from 2.0.1
-and 2.0 are in "Upgrading from 2.2.0, 2.0.1 and 2.0" in the user guide.
+change, so a 2.2.2 server works with 2.2.1 and 2.2.0 peers and the two
+ends of a multiplexer tunnel can be upgraded one at a time. Upgrades
+from 2.0.1 and 2.0 are in "Upgrading from 2.2.1, 2.2.0, 2.0.1 and 2.0"
+in the user guide.
 
 ## Upgrading from 1.60 or 1.61
 
@@ -109,16 +111,16 @@ CMake also works: `cmake -S . -B build-cmake && cmake --build build-cmake`.
 ## RPM
 
 Build the RPM on the RHEL version it is for (also needs `rpm-build`).
-The RPMs are `drlb_server-2.2.1-1.el9` and `.el10` (system OpenSSL
-3.5), and on RHEL 8 either `drlb_server-2.2.1-1.el8` (FIPS build,
-system OpenSSL 1.1.1) or `drlb_server-openssl35-2.2.1-1.el8` (OpenSSL 3.5 built
+The RPMs are `drlb_server-2.2.2-1.el9` and `.el10` (system OpenSSL
+3.5), and on RHEL 8 either `drlb_server-2.2.2-1.el8` (FIPS build,
+system OpenSSL 1.1.1) or `drlb_server-openssl35-2.2.2-1.el8` (OpenSSL 3.5 built
 in, post-quantum TLS; `./make_rpm_package.sh rhel8-openssl35` after
 `./build_openssl35.sh`). `dnf swap` moves a RHEL 8 host between the two:
 
 ```
 cd rpm
 ./make_rpm_package.sh rhel10      # or rhel9, rhel8
-sudo dnf -y install ~/rpmbuild/RPMS/x86_64/drlb_server-2.2.1-*.el10.x86_64.rpm
+sudo dnf -y install ~/rpmbuild/RPMS/x86_64/drlb_server-2.2.2-*.el10.x86_64.rpm
 ```
 
 ## Running

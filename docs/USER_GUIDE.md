@@ -1,6 +1,6 @@
-# DRLB TCP load balancer 2.2.1 user guide
+# DRLB TCP load balancer 2.2.2 user guide
 
-DataReel load balancer (DRLB) 2.2.1, `drlb_server`.
+DataReel load balancer (DRLB) 2.2.2, `drlb_server`.
 Copyright (c) 2016-2026 DataReel Software Development.
 Online docs: https://datareel.com/info_drlb.php
 
@@ -12,7 +12,7 @@ Online docs: https://datareel.com/info_drlb.php
 4. [Conventions](#conventions)
 5. [Installing from RPM](#installing-from-rpm)
 6. [Building from source](#building-from-source)
-7. [Upgrading from 2.2.0, 2.0.1 and 2.0](#upgrading-from-220-201-and-20)
+7. [Upgrading from 2.2.1, 2.2.0, 2.0.1 and 2.0](#upgrading-from-221-220-201-and-20)
 8. [Upgrading from 1.60 and 1.61](#upgrading-from-160-and-161)
 9. [Quick start](#quick-start)
 10. [TCP mode and SSL mode](#tcp-mode-and-ssl-mode)
@@ -140,10 +140,10 @@ The RPM is copied to `~/rpmbuild/RPMS/x86_64`. Install it:
 
 | Release | Command |
 |---|---|
-| RHEL 10 | `sudo dnf -y install ~/rpmbuild/RPMS/x86_64/drlb_server-2.2.1-1.el10.x86_64.rpm` |
-| RHEL 9 | `sudo dnf -y install ~/rpmbuild/RPMS/x86_64/drlb_server-2.2.1-1.el9.x86_64.rpm` |
-| RHEL 8, FIPS build | `sudo dnf -y install ~/rpmbuild/RPMS/x86_64/drlb_server-2.2.1-1.el8.x86_64.rpm` |
-| RHEL 8, post-quantum TLS | `sudo dnf -y install ~/rpmbuild/RPMS/x86_64/drlb_server-openssl35-2.2.1-1.el8.x86_64.rpm` |
+| RHEL 10 | `sudo dnf -y install ~/rpmbuild/RPMS/x86_64/drlb_server-2.2.2-1.el10.x86_64.rpm` |
+| RHEL 9 | `sudo dnf -y install ~/rpmbuild/RPMS/x86_64/drlb_server-2.2.2-1.el9.x86_64.rpm` |
+| RHEL 8, FIPS build | `sudo dnf -y install ~/rpmbuild/RPMS/x86_64/drlb_server-2.2.2-1.el8.x86_64.rpm` |
+| RHEL 8, post-quantum TLS | `sudo dnf -y install ~/rpmbuild/RPMS/x86_64/drlb_server-openssl35-2.2.2-1.el8.x86_64.rpm` |
 
 OpenSSL 3.5 or later is required on RHEL 9 and RHEL 10, which ship it.
 RHEL 8 ships OpenSSL 1.1.1k and has two packages, the same model as
@@ -177,8 +177,8 @@ Stop DRLB, then move a host between the two with `dnf swap`; the config,
 keys and service state stay:
 
 ```
-# dnf swap drlb_server ./drlb_server-openssl35-2.2.1-1.el8.x86_64.rpm
-# dnf swap drlb_server-openssl35 ./drlb_server-2.2.1-1.el8.x86_64.rpm
+# dnf swap drlb_server ./drlb_server-openssl35-2.2.2-1.el8.x86_64.rpm
+# dnf swap drlb_server-openssl35 ./drlb_server-2.2.2-1.el8.x86_64.rpm
 ```
 
 Notes on the RHEL 8 packages:
@@ -283,10 +283,20 @@ $ cmake -S . -B build-cmake && cmake --build build-cmake
 sysconfig files, the `drlb` user and the `/etc/drlb` and
 `/var/log/drlb` directories come with the RPM. Use the RPM on servers.
 
-## Upgrading from 2.2.0, 2.0.1 and 2.0
+## Upgrading from 2.2.1, 2.2.0, 2.0.1 and 2.0
 
-- **From 2.2.0:** a plain `dnf upgrade` (or `dnf install` of the 2.2.1
-  RPM). No config, setting or wire protocol change: a 2.2.1 server
+- **From 2.2.1:** a plain `dnf upgrade` (or `dnf install` of the 2.2.2
+  RPM). No config, setting or wire protocol change: a 2.2.2 server
+  works with 2.2.1 and 2.2.0 peers, so the two ends of a multiplexer
+  tunnel can be upgraded one at a time. The only change is in
+  `--check-config`: a key, certificate, dhparams, config or rules file
+  in a folder the user cannot search (for example
+  `/etc/drlb/ssl/private`, root:drlb 750, checked by a user outside the
+  `drlb` group) is now reported as `ERROR - Cannot read FILE REASON`
+  with exit status 1, where 2.2.1 aborted with exit status 134. Run the
+  check as root or as a user in the `drlb` group.
+- **From 2.2.0:** a plain `dnf upgrade` (or `dnf install` of the 2.2.2
+  RPM). No config, setting or wire protocol change: a 2.2.2 server
   works with 2.2.0 peers, so the two ends of a multiplexer tunnel can be
   upgraded one at a time. Restarting one end drops the tunnel for a few
   seconds; the connecting side reconnects and holds new clients for

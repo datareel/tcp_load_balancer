@@ -826,7 +826,14 @@ int load_config_file()
 {
   nt_print("Loading or building config file", cfg.config_file.c_str());
 
-  if(!std::filesystem::exists(cfg.config_file)) {
+  std::error_code ec;
+  bool found = std::filesystem::exists(cfg.config_file, ec);
+  if(ec) { // For example a folder this user cannot search
+    cfg.verbose = 1;
+    nt_print("ERROR - Cannot read config file", cfg.config_file.c_str(), ec.message().c_str());
+    return 1;
+  }
+  if(!found) {
     nt_print("DRLB configuration file not found. Building default file and exiting");
     return build_default_config();
   }
@@ -939,7 +946,13 @@ int read_rules_config()
     return 1;
   }
 
-  if(!std::filesystem::exists(cfg.rules_config_file)) {
+  std::error_code ec;
+  bool found = std::filesystem::exists(cfg.rules_config_file, ec);
+  if(ec) {
+    nt_print("ERROR - Cannot read rules config file", cfg.rules_config_file.c_str(), ec.message().c_str());
+    return 1;
+  }
+  if(!found) {
     nt_print(("No rules cfg " + cfg.rules_config_file).c_str());
     nt_print("Building default rules configuration file");
     std::ofstream f(cfg.rules_config_file);

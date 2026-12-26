@@ -544,6 +544,29 @@ def test_config_checks():
     raw = '\n'.join(lbserver('x', ['mux_allow_plain = 1']) + port('p', 18398)) + '\n'
     rc, out = check_config(write_file('notunnel.cfg', raw))
     check('[MUXPORT] without a tunnel is a config error', rc != 0)
+    # A key or config the check cannot reach is an error that names the
+    # file, not a crash (2.2.2). A symlink loop fails for root too.
+    loop = os.path.join(WORK, 'loop')
+    if not os.path.islink(loop):
+        os.symlink(loop, loop)
+    key = os.path.join(loop, 'drlb-x.key')
+    raw = read(config_a()).replace('%s/drlb-a.key' % WORK, key)
+    rc, out = check_config(write_file('unreachable_key.cfg', raw))
+    check('an unreachable ssl_key_file is a config error naming the file, not a crash',
+          rc == 1 and 'Cannot read ' + key in out and 'terminate' not in out, out[-300:])
+    rc, out = check_config(os.path.join(loop, 'drlb-a.cfg'))
+    check('an unreachable config file is a config error, not a crash',
+          rc == 1 and 'Cannot read config file' in out and 'terminate' not in out, out[-300:])
+    if os.geteuid() != 0:
+        priv = os.path.join(WORK, 'private')
+        os.makedirs(priv, exist_ok=True)
+        os.chmod(priv, 0o600)  # no search permission, as /etc/drlb/ssl/private for a user outside drlb
+        key = os.path.join(priv, 'drlb-a.key')
+        raw = read(config_a()).replace('%s/drlb-a.key' % WORK, key)
+        rc, out = check_config(write_file('private_key.cfg', raw))
+        os.chmod(priv, 0o700)
+        check('a key in a folder the user cannot search is a config error naming the file',
+              rc == 1 and 'Cannot read ' + key in out and 'Permission denied' in out, out[-300:])
 
 
 def test_protocol_errors():

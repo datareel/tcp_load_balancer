@@ -303,18 +303,22 @@ int tls_init()
   SSLConfig &ssl = cfg.ssl;
   namespace fs = std::filesystem;
 
-  if(!fs::exists(ssl.ssl_key_file)) {
-    nt_print("ERROR - Missing private key:", ssl.ssl_key_file.c_str());
-    return 1;
-  }
-  if(!fs::exists(ssl.ssl_cert_file)) {
-    nt_print("ERROR - Missing SSL cert:", ssl.ssl_cert_file.c_str());
-    return 1;
-  }
-  if(ssl.ssl_use_dhparms && !fs::exists(ssl.ssl_dhparms_file)) {
-    nt_print("ERROR - Missing dhparms file:", ssl.ssl_dhparms_file.c_str());
-    return 1;
-  }
+  // A file in a folder this user cannot search (/etc/drlb/ssl/private is
+  // root:drlb 750) is an error with the file name, not an exception
+  auto file_found = [](const std::string &file, const char *missing) {
+    std::error_code ec;
+    bool found = fs::exists(file, ec);
+    if(ec) {
+      nt_print("ERROR - Cannot read", file.c_str(), ec.message().c_str());
+      nt_print("ERROR - Run the config check as root or as a user in the file's group (drlb)");
+      return false;
+    }
+    if(!found) nt_print(missing, file.c_str());
+    return found;
+  };
+  if(!file_found(ssl.ssl_key_file, "ERROR - Missing private key:")) return 1;
+  if(!file_found(ssl.ssl_cert_file, "ERROR - Missing SSL cert:")) return 1;
+  if(ssl.ssl_use_dhparms && !file_found(ssl.ssl_dhparms_file, "ERROR - Missing dhparms file:")) return 1;
 
   nt_print(openssl_build_info());
   if(check_openssl_version() != 0) return 1;
@@ -459,7 +463,7 @@ int tls_init()
         SSL_CTX_set_default_verify_paths(b); // OpenSSL default trust store
         // The static OpenSSL's default paths are under its own prefix,
         // so also load the RHEL system trust store
-        if(std::filesystem::exists("/etc/pki/tls/certs/ca-bundle.crt"))
+        if(std::error_code ec; std::filesystem::exists("/etc/pki/tls/certs/ca-bundle.crt", ec))
           SSL_CTX_load_verify_locations(b, "/etc/pki/tls/certs/ca-bundle.crt", nullptr);
       }
       nt_print(mux ? "Tunnel peer certificates will be verified" : "Backend certificates will be verified");
